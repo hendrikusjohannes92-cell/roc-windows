@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ROC for Grasshopper: two components that talk to "roc osc".
+
+       Built against the Grasshopper SDK of Rhino 6.0, the oldest Rhino 6,
+       so the plugin loads in every Rhino from 6 on.
+
+         dotnet build -c Release connections/grasshopper/RocGrasshopper
+
+       gives bin/RocGrasshopper.gha, the one file to copy to Grasshopper's
+       Libraries folder. -->
+  <PropertyGroup>
+    <TargetFramework>net45</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>RocGrasshopper</AssemblyName>
+    <RootNamespace>Roc.Gh</RootNamespace>
+    <TargetExt>.gha</TargetExt>
+    <Version>0.3.0</Version>
+    <Company>Studio Drikus</Company>
+    <Product>ROC for Grasshopper</Product>
+    <Description>Grasshopper components for ROS topics, through roc osc.</Description>
+    <Copyright>Studio Drikus</Copyright>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\</OutputPath>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Compile-time only: Rhino brings these assemblies itself. -->
+    <PackageReference Include="Grasshopper" Version="6.0.18016.23451" IncludeAssets="compile;build" PrivateAssets="all" />
+    <!-- The .NET Framework 4.5 reference assemblies, so that no targeting
+         pack has to be installed and the build also runs on Linux. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+</Project>

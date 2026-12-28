@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The parts of the plugin that need no Rhino: the OSC codec and the UDP
+       client.  dotnet run - - <directory with the roc program>  also runs
+       them against a real "roc osc". -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Roc.Tests</RootNamespace>
+    <AssemblyName>RocGrasshopper.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../RocGrasshopper/Osc.cs" />
+    <Compile Include="../RocGrasshopper/RocClient.cs" />
+  </ItemGroup>
+</Project>

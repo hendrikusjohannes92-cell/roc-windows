@@ -1,0 +1,20 @@
+# roc-config.cmake
+#
+#   find_package(roc CONFIG REQUIRED)
+#   target_link_libraries(my_node PRIVATE ros2::rclcpp ros2::std_msgs)
+#
+# Targets carry the ros2:: namespace: ros2::rcl, ros2::rclc, ros2::rclcpp,
+# ros2::rclcpp_action, ros2::rclcpp_lifecycle, and one per interface
+# package (ros2::std_msgs, ros2::geometry_msgs, ros2::sensor_msgs, ...).
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(Threads)
+
+include("${CMAKE_CURRENT_LIST_DIR}/rocTargets.cmake")
+
+set(roc_RMW "cyclonedds")
+set(roc_VERSION "@ROC_VERSION@")
+
+check_required_components(roc)

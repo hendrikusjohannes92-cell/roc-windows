@@ -1,0 +1,30 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from roc_interfaces/msg/Osc.msg
+// generated code does not contain a copyright notice
+
+
+module roc_interfaces {
+  module msg {
+    @verbatim (language="comment", text=
+      "One Open Sound Control message, for messages that fit no other type." "\n"
+      "" "\n"
+      "\"roc osc\" publishes this when an OSC message mixes numbers and texts, and" "\n"
+      "turns it back into the same OSC message on the way out." "\n"
+      "" "\n"
+      "types has one letter per argument, in order:" "\n"
+      "  i   a whole number, the next entry of numbers" "\n"
+      "  f   a number, the next entry of numbers" "\n"
+      "  s   a text, the next entry of strings")
+    struct Osc {
+      @verbatim (language="comment", text=
+        "the OSC address; empty means the name of the topic")
+      string address;
+
+      string types;
+
+      sequence<double> numbers;
+
+      sequence<string> strings;
+    };
+  };
+};

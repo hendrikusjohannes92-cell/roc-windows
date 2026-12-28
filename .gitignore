@@ -1,0 +1,17 @@
+build/
+build_dbg/
+install/
+_deps/
+*.user
+*.suo
+.vs/
+__pycache__/
+*.pyc
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+build_win/
+build_log.txt
+build_output.txt
+configure.log
