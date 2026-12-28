@@ -556,7 +556,10 @@ if(ROC_BUILD_RCLCPP)
     ${CMAKE_SOURCE_DIR}/src/roc_tool/roc.cpp
     ${CMAKE_SOURCE_DIR}/src/roc_tool/typesupport.cpp
     ${CMAKE_SOURCE_DIR}/src/roc_tool/fields.cpp
-    ${CMAKE_SOURCE_DIR}/src/roc_tool/osc_bridge.cpp)
+    ${CMAKE_SOURCE_DIR}/src/roc_tool/osc_bridge.cpp
+    ${CMAKE_SOURCE_DIR}/src/roc_tool/printer_node.cpp
+    ${CMAKE_SOURCE_DIR}/src/roc_tool/printer_sim.cpp
+    ${CMAKE_SOURCE_DIR}/src/roc_tool/printer_stream.cpp)
   target_compile_definitions(roc PRIVATE ROC_VERSION="${ROC_VERSION}")
   target_link_libraries(roc PRIVATE
     rclcpp rcpputils std_msgs roc_interfaces rosidl_typesupport_introspection_cpp)

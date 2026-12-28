@@ -86,6 +86,18 @@ which message type a topic gets, and what was tried in each program.
 
 The bridge carries topics. Services, actions and parameters do not cross it.
 
+## Print a path while it is being made
+
+```
+roc printer --simulate
+```
+
+takes a path from a topic, point by point, and prints it while more points
+are still coming: a vase wall that follows a slider or a piece of music. **Only
+a simulated printer so far**; the program has no way to reach a real one.
+[connections/README.md](connections/README.md#a-3d-printer) has the topics
+and the rules.
+
 ## Your own node
 
 A C++ program against the package:
@@ -126,7 +138,7 @@ and must not be mixed with these DLLs.
 | `rcl`, `rcl_action`, `rcl_lifecycle`, `rclc` | upstream Jazzy, unmodified |
 | `rclcpp`, `rclcpp_action`, `rclcpp_lifecycle` | upstream Jazzy, unmodified |
 | Type support for 25 interface packages, 236 interfaces | written by the upstream rosidl generators, checked in under `interfaces/` |
-| `roc`, a command line tool for the graph, with `roc osc`, the bridge between Open Sound Control and topics | `src/roc_tool/` |
+| `roc`, a command line tool for the graph, with `roc osc`, the bridge between Open Sound Control and topics, and `roc printer`, a live path to a simulated 3D printer | `src/roc_tool/` |
 | A Grasshopper plugin, a Blender add-on and an Unreal Engine plugin that use the bridge | `connections/` |
 
 Interface packages: `action_msgs`, `actionlib_msgs`, `builtin_interfaces`,
@@ -152,6 +164,7 @@ Interface packages: `action_msgs`, `actionlib_msgs`, `builtin_interfaces`,
 | `roc osc` against AbletonOSC's own OSC server and handlers, without Live | yes | yes |
 | The network code of the Grasshopper plugin and of the Blender add-on against `roc osc` | yes | yes |
 | The Blender add-on inside Blender 4.2 and 5.3, without a window | no | yes |
+| `roc printer` against a simulated Marlin: points that stop coming, a stop at any moment, bad points, a noisy and a cut connection | yes | yes |
 | Install, then build and run `examples/hello_roc` against the installed tree | yes | yes |
 | ZIP package | yes | no |
 
@@ -191,6 +204,7 @@ Not checked:
   the file browser of Install from Disk.
 - The Unreal plugin placed by hand in a level, in a packaged game, and with
   any engine version other than 5.9.
+- `roc printer` with a real printer. It cannot connect to one yet.
 - Windows 10.
 
 ## Build it yourself
@@ -346,7 +360,7 @@ cmake/roc_upstream.cmake    the upstream commits that get built
 interfaces/                 generated type support (do not edit by hand)
 include/pregenerated/       three sets of headers a stock build generates
 tools/                      the generators for both
-src/roc_tool/               the roc command line tool, roc osc included
+src/roc_tool/               the roc command line tool, roc osc and roc printer included
 src/roc_interfaces/         the message type of roc osc (.msg)
 connections/                Grasshopper plugin, Blender add-on, Unreal plugin, the guide
 examples/hello_roc/         a project that uses an installed ROC

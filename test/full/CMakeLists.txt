@@ -137,6 +137,32 @@ if(TARGET roc)
     ENVIRONMENT "ROS_DOMAIN_ID=73;ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST")
 endif()
 
+# "roc printer".  First the stream of moves against the simulated printer, in
+# simulated time and with a damaged connection.  Then the program as a
+# separate process, driven over topics.
+if(TARGET roc)
+  add_executable(printer_unit_test printer_unit_test.cpp
+    ${CMAKE_SOURCE_DIR}/src/roc_tool/printer_sim.cpp
+    ${CMAKE_SOURCE_DIR}/src/roc_tool/printer_stream.cpp)
+  target_include_directories(printer_unit_test PRIVATE ${CMAKE_SOURCE_DIR}/src/roc_tool)
+  add_test(NAME printer_unit COMMAND printer_unit_test)
+  set_tests_properties(printer_unit PROPERTIES TIMEOUT 120)
+
+  add_executable(printer_node_test printer_node_test.cpp)
+  target_link_libraries(printer_node_test PRIVATE rclcpp std_msgs)
+  add_test(NAME roc_printer
+    COMMAND ${CMAKE_COMMAND}
+      -DEXE=$<TARGET_FILE:roc>
+      "-DFIRST=printer --simulate --allow-quit"
+      -DEXE2=$<TARGET_FILE:printer_node_test>
+      "-DSECOND=run"
+      -P ${CMAKE_CURRENT_SOURCE_DIR}/run_pair.cmake)
+  set_tests_properties(roc_printer PROPERTIES
+    TIMEOUT 120
+    RUN_SERIAL TRUE
+    ENVIRONMENT "ROS_DOMAIN_ID=72;ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST")
+endif()
+
 if(ROC_BUILD_RCLC)
   add_executable(roc_c_test roc_c_test.c)
   target_link_libraries(roc_c_test PRIVATE rclc rcl rcutils std_msgs)

@@ -7,6 +7,7 @@
 //   roc topic pub <topic> <text>    publish a std_msgs/msg/String once a second
 //   roc service list                services and their types
 //   roc osc [options]               Open Sound Control <-> topics (osc_bridge.cpp)
+//   roc printer --simulate          a live path to a 3D printer (printer_node.cpp)
 //
 // It is an ordinary node, so it sees what any node in the same domain and
 // discovery range sees, stock ROS 2 nodes included.  "echo" prints any
@@ -43,6 +44,7 @@
 #include "std_msgs/msg/string.hpp"
 
 #include "osc_bridge.hpp"
+#include "printer_node.hpp"
 #include "typesupport.hpp"
 
 #ifndef ROC_VERSION
@@ -457,6 +459,8 @@ void usage()
     "  topic pub <topic> <text>    publish a std_msgs/msg/String once a second\n"
     "  service list                services and their types\n"
     "  osc [options]               Open Sound Control <-> topics; roc osc --help\n"
+    "  printer --simulate          a live path to a simulated 3D printer;\n"
+    "                              roc printer --help\n"
     "options:\n"
     "  -n <count>     echo, pub: stop after this many messages\n"
     "  -w <seconds>   list, doctor: how long to look at the graph (default 2)\n");
@@ -468,14 +472,15 @@ int main(int argc, char ** argv)
 {
   const std::vector<std::string> arguments = rclcpp::init_and_remove_ros_arguments(argc, argv);
 
-  // "roc osc" has options of its own.
-  if (arguments.size() > 1 && arguments[1] == "osc") {
+  // "roc osc" and "roc printer" have options of their own.
+  if (arguments.size() > 1 && (arguments[1] == "osc" || arguments[1] == "printer")) {
+    const std::vector<std::string> rest(arguments.begin() + 2, arguments.end());
     int result = 1;
     try {
-      result = roc::tool::run_osc_bridge(
-        std::vector<std::string>(arguments.begin() + 2, arguments.end()));
+      result = arguments[1] == "osc" ?
+        roc::tool::run_osc_bridge(rest) : roc::tool::run_printer(rest);
     } catch (const std::exception & error) {
-      std::fprintf(stderr, "roc osc: %s\n", error.what());
+      std::fprintf(stderr, "roc %s: %s\n", arguments[1].c_str(), error.what());
     }
     rclcpp::shutdown();
     return result;

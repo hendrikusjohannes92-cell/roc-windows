@@ -451,3 +451,62 @@ For a topic outside the prefix, or one with a ROS type such as
 client sends to port 11010 with the topic as address and the values in
 order, and to receive a topic it sends `/roc/sub <topic> 11020` every two
 seconds, from a looping timer.
+
+## A 3D printer
+
+```
+roc printer --simulate
+```
+
+prints a path that is still being made. Another program sends points; they
+wait in a buffer of about 1.5 seconds and go to the printer as G-code for
+Marlin. **The printer is simulated**: it lives in the memory of `roc.exe`,
+heats in seconds, and reports at the end what it did to the part. There is no
+way to connect a real one yet.
+
+| Topic | Values | Meaning |
+|-------|--------|---------|
+| `/printer/start` | none | home and heat |
+| `/printer/path` | `x y z area speed`, repeated | the next points |
+| `/printer/finish` | none | print what is buffered, then lift, park, heaters off |
+| `/printer/stop` | none | drop everything and end now |
+| `/printer/state` | text | `idle`, `heating`, `ready`, `printing`, `holding`, `ending`, `fault` |
+| `/printer/message` | text | why, and why points were refused |
+| `/printer/status` | 9 numbers | state (0 to 6), x, y, z of the nozzle, nozzle and bed temperature, seconds buffered, points accepted, points refused |
+
+The numbers are `std_msgs/msg/Float64MultiArray`, what `roc osc` makes of a
+message with only numbers or nothing. With both programs running, anything
+that speaks OSC can print: send `/printer/start`, wait for the state
+`ready`, then send `/printer/path` with five numbers for every point.
+
+`x`, `y` and `z` are millimetres from the front left corner of the bed.
+`area` is the cross-section of the line on its way to the point, in mm²: a
+line 0.4 wide and 0.2 high is 0.08. An `area` of 0 moves without plastic.
+`speed` is in mm/s.
+
+What it does with a stream that is not perfect:
+
+- **The points stop coming.** The nozzle lifts right after the last move,
+  so that it does not rest on the part and melt it. It goes on when 1.5
+  seconds of path have arrived again, and ends the print after 20 seconds
+  without (`--lead`, `--hold`).
+- **A point is outside the printer, below the part, more than 1 mm above it,
+  too thick, or not a number.** It is refused. The next good point is reached
+  without plastic.
+- **More than the hot end can melt** (3 mm³/s) is slowed down.
+- **The program or the cable dies.** The printer's own inactivity timer
+  (M85) switches the heaters off within 30 seconds or so after its last
+  move. It does not lift the nozzle.
+- **Stop** halts the printer with M410. Marlin then takes no move for one
+  second, so the nozzle rests on the part that long before it lifts.
+  `finish` has no such pause.
+
+The limits are those of an Ultimaker 2 Go: 120 x 120 x 115 mm, 2.85 mm
+filament, at most 260 °C for the nozzle and 110 °C for the bed.
+
+Checked: the program against the simulated printer, on Windows and Linux; and
+once by hand on Linux with the points sent as OSC through `roc osc`.
+The simulation follows the source of Marlin 2.1.x where the two talk to each
+other. It knows nothing about acceleration, oozing, or how plastic sticks and
+cools. Not checked: any real printer, and Live, Grasshopper, Blender or
+Unreal as the program that sends the points.
