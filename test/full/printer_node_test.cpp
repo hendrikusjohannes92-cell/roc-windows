@@ -102,11 +102,14 @@ int main(int argc, char ** argv)
   path->publish(bad);
   bad.data = {1, 2, 3};
   path->publish(bad);
+  // Two topics have no order between them: finish must not overtake the point.
+  check(
+    wait([&] {return messages.find("beside the bed") != std::string::npos;}, 5s),
+    "it says what it refused");
   finish->publish(Numbers());
   check(reaches("idle", 30s), "finish ends it");
   check(wait([&] {return messages.find("simulation: ") != std::string::npos;}, 5s), "the report comes");
   check(messages.find("idle: finished") != std::string::npos, "it says that it finished");
-  check(messages.find("beside the bed") != std::string::npos, "it says what it refused");
   check(messages.find("1 pause(s)") != std::string::npos, "there was one pause");
   check(messages.find(" 0 collision(s)") != std::string::npos, "nothing hit the part");
   check(status.size() == 9 && status[7] > 250, "the status counts the points");
