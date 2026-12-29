@@ -157,6 +157,7 @@ Interface packages: `action_msgs`, `actionlib_msgs`, `builtin_interfaces`,
 | Topics, services, actions, parameters and lifecycle between two processes | yes | yes |
 | A talker and a listener started with no configuration in the environment | yes | yes |
 | A service call with every socket on the loopback interface | yes | yes |
+| The DDS ports are closed for other addresses in that configuration | yes | yes |
 | rclc publish and subscribe (C API) | yes | yes |
 | `roc doctor`, and `roc topic echo` of a topic another program publishes | yes | yes |
 | `roc osc`: the OSC codec and the mapping of values to message fields, malformed packets included | yes | yes |
@@ -291,7 +292,10 @@ CYCLONEDDS_URI=<CycloneDDS><Domain><General><Interfaces><NetworkInterface addres
 ```
 
 Stock ROS 2 nodes in their default configuration do not see nodes started
-this way.
+this way. It is also the way to keep a graph closed for the network: every
+port then listens on 127.0.0.1 only. Without it, the DDS ports of a node
+listen on all addresses of the computer, as in stock ROS 2, and the firewall
+is what keeps others out.
 
 ## Interfaces
 
@@ -314,10 +318,10 @@ its output is the same for both platforms.
 
 ## Patches
 
-Upstream sources are compiled as they are, with one exception. It is
+Upstream sources are compiled as they are, with one file excepted. It is
 defined in `cmake/roc_patches.cmake`, applied to a copy in the build tree at
 configure time, and configure fails if upstream no longer contains the
-replaced line.
+replaced lines.
 
 - `cyclonedds/src/core/ddsi/src/ddsi_udp.c`, active on Windows only. With
   multicast off, which is what the `LOCALHOST` range asks for, Cyclone DDS
@@ -330,6 +334,11 @@ replaced line.
   and everything on the wire stay as upstream has them.
   `ROC_XMIT_UC_BIND_ANY=ON` compiles the same in on Linux, which is how CI
   runs that code path there.
+- The same file, on every system. Upstream opens the ports a node receives on
+  for all addresses of the computer, also when `CYCLONEDDS_URI` names the
+  loopback interface alone. With loopback as the only interface they now
+  listen on 127.0.0.1 and nothing from the network reaches them. Any other
+  configuration is as upstream has it.
 
 ## Limits
 

@@ -10,24 +10,34 @@
 #  Current list:
 #    1. cyclonedds/src/core/ddsi/src/ddsi_udp.c  –  address the unicast
 #       transmit socket is bound to on Windows (roc_patch_cyclonedds_udp).
+#    2. the same file  –  with the loopback interface as the only one, the
+#       receive sockets listen on it alone (roc_patch_cyclonedds_udp).
 # ═══════════════════════════════════════════════════════════════════════════
 
-# roc_patched_copy(<out-var> <source> <old-text> <new-text>)
-# Writes <source> with the single occurrence of <old-text> replaced to
+# roc_patched_copy(<out-var> <source> <old-text> <new-text> [<old-text> <new-text>])
+# Writes <source> with the single occurrence of each <old-text> replaced to
 # <build>/roc_patched/<file name> and returns that path.
 function(roc_patched_copy out_var source old new)
   if(NOT EXISTS "${source}")
     message(FATAL_ERROR "[ROC] patch: ${source} does not exist")
   endif()
   file(READ "${source}" _text)
-  string(FIND "${_text}" "${old}" _first)
-  string(FIND "${_text}" "${old}" _last REVERSE)
-  if(_first EQUAL -1 OR NOT _first EQUAL _last)
-    message(FATAL_ERROR
-      "[ROC] patch: expected exactly one occurrence of\n  ${old}\nin ${source}.\n"
-      "Upstream changed; update cmake/roc_patches.cmake.")
-  endif()
-  string(REPLACE "${old}" "${new}" _text "${_text}")
+  # By position and not through ARGN: the texts contain semicolons.
+  foreach(_i 2 4)
+    math(EXPR _j "${_i} + 1")
+    if(ARGC GREATER _j)
+      set(_old_text "${ARGV${_i}}")
+      set(_new_text "${ARGV${_j}}")
+      string(FIND "${_text}" "${_old_text}" _first)
+      string(FIND "${_text}" "${_old_text}" _last REVERSE)
+      if(_first EQUAL -1 OR NOT _first EQUAL _last)
+        message(FATAL_ERROR
+          "[ROC] patch: expected exactly one occurrence of\n  ${_old_text}\nin ${source}.\n"
+          "Upstream changed; update cmake/roc_patches.cmake.")
+      endif()
+      string(REPLACE "${_old_text}" "${_new_text}" _text "${_text}")
+    endif()
+  endforeach()
 
   get_filename_component(_name "${source}" NAME)
   set(_out "${CMAKE_BINARY_DIR}/roc_patched/${_name}")
@@ -81,8 +91,20 @@ endfunction()
 # configurations and the multicast transmit socket (range SUBNET) are not
 # touched.
 #
+# Not when that interface is loopback: 127.0.0.1 can send to 127.0.0.1.
+#
 # ROC_XMIT_UC_BIND_ANY=ON compiles the same in on other systems, which is
 # how the Linux CI job runs this code path.
+#
+# 2. Receive sockets when only loopback is in use, on every system.
+#
+# Upstream binds them to the wildcard address whatever <Interfaces> says, so
+# a node that was told to use 127.0.0.1 alone still takes packets from the
+# network.  Nothing can come from elsewhere on purpose then: the address
+# such a node announces is 127.0.0.1.  With loopback as the only interface
+# they are bound to its address.  Every other configuration is untouched.
+# The multicast receive socket stays as it is; with multicast off, which is
+# the default for loopback, it is not opened.
 function(roc_patch_cyclonedds_udp cyclonedds_source_dir)
   set(_old [=[    case DDSI_TRAN_QOS_XMIT_UC:
       reuse_addr = false;
@@ -92,10 +114,18 @@ function(roc_patch_cyclonedds_udp cyclonedds_source_dir)
       bind_to_any = false;
 #if defined(_WIN32) || defined(ROC_XMIT_UC_BIND_ANY)
       /* ROC: see cmake/roc_patches.cmake, patch 1. */
-      bind_to_any = (gv->n_interfaces == 1);
+      bind_to_any = (gv->n_interfaces == 1 && !gv->interfaces[0].loopback);
 #endif]=])
+  set(_old2 [=[    case DDSI_TRAN_QOS_RECV_UC:
+      reuse_addr = false;
+      bind_to_any = true;]=])
+  set(_new2 [=[    case DDSI_TRAN_QOS_RECV_UC:
+      reuse_addr = false;
+      /* ROC: see cmake/roc_patches.cmake, patch 2. */
+      bind_to_any = !(gv->n_interfaces == 1 && gv->interfaces[0].loopback);]=])
   set(_dir "${cyclonedds_source_dir}/src/core/ddsi/src")
-  roc_patched_copy(_out "${_dir}/ddsi_udp.c" "${_old}" "${_new}")
+  roc_patched_copy(_out "${_dir}/ddsi_udp.c"
+    "${_old}" "${_new}" "${_old2}" "${_new2}")
   # upstream lists it as .../ddsi/src//ddsi_udp.c
   roc_replace_target_source(ddsc "/core/ddsi/src/+ddsi_udp\\.c$" "${_out}")
   # the copy lives in the build tree and includes "ddsi_eth.h" by plain name

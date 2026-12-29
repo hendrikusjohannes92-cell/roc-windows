@@ -74,6 +74,18 @@ set_tests_properties(dds_loopback_only PROPERTIES
   RUN_SERIAL TRUE
   ENVIRONMENT "ROS_DOMAIN_ID=79;ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST;CYCLONEDDS_URI=<CycloneDDS><Domain><General><Interfaces><NetworkInterface address='127.0.0.1'/></Interfaces></General></Domain></CycloneDDS>")
 
+# The same configuration keeps the DDS ports closed for the network.
+add_executable(loopback_ports_test loopback_ports_test.cpp)
+target_link_libraries(loopback_ports_test PRIVATE rclcpp)
+if(WIN32)
+  target_link_libraries(loopback_ports_test PRIVATE ws2_32)
+endif()
+add_test(NAME dds_loopback_ports COMMAND loopback_ports_test)
+set_tests_properties(dds_loopback_ports PROPERTIES
+  TIMEOUT 60
+  RUN_SERIAL TRUE
+  ENVIRONMENT "ROS_DOMAIN_ID=71;ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST;CYCLONEDDS_URI=<CycloneDDS><Domain><General><Interfaces><NetworkInterface address='127.0.0.1'/></Interfaces></General></Domain></CycloneDDS>")
+
 # The roc command line tool: its self test, and echo of a topic another
 # program publishes.  echo loads the type support by name at run time.
 if(TARGET roc)
