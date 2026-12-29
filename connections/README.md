@@ -250,7 +250,7 @@ unwired, it stops Live.
 ## Blender
 
 For Blender 4.2 and later. Preferences → Get Extensions → the arrow at the
-top right → Install from Disk → `roc_blender-0.3.0.zip`. The panel is in the
+top right → Install from Disk → `roc_blender-0.3.1.zip`. The panel is in the
 sidebar of the 3D Viewport (press N), tab ROC. Press Connect.
 
 The add-on is under the GNU General Public License, version 3 or later, as
@@ -284,7 +284,7 @@ one metre unless the scene says otherwise.
 A file that was connected when it was saved connects again when it is opened.
 
 Build: `python3 connections/blender/build.py` gives
-`dist/roc_blender-0.3.0.zip`.
+`dist/roc_blender-0.3.1.zip`.
 
 Checked with Blender 4.2.0 and 5.3.1 as a Python module, without a window
 (`connections/blender/tests`): the archive installs through Install from

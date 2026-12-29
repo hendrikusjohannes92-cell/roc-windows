@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "0.3.0",
+	"VersionName": "0.3.1",
 	"FriendlyName": "ROC",
 	"Description": "ROS 2 topics in Unreal Engine, through the roc osc bridge of ROC.",
 	"Category": "Networking",

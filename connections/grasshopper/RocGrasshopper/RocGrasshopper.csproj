@@ -14,7 +14,7 @@
     <AssemblyName>RocGrasshopper</AssemblyName>
     <RootNamespace>Roc.Gh</RootNamespace>
     <TargetExt>.gha</TargetExt>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <Company>Studio Drikus</Company>
     <Product>ROC for Grasshopper</Product>
     <Description>Grasshopper components for ROS topics, through roc osc.</Description>

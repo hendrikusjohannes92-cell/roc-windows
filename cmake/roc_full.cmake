@@ -17,7 +17,7 @@ message(STATUS "[ROC] ROS 2 Jazzy on Cyclone DDS, generated type support")
 
 find_package(Threads REQUIRED)
 
-set(ROC_VERSION 0.3.0)
+set(ROC_VERSION 0.3.1)
 
 # Installed layout:  bin/ (DLLs, programs)  lib/ (import libraries; shared
 # objects on Linux)  include/  lib/cmake/roc/.  On Linux the libraries find

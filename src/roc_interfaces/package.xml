@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>roc_interfaces</name>
-  <version>0.3.0</version>
+  <version>0.3.1</version>
   <description>Message definitions of ROC's own tools.</description>
   <maintainer email="252060771+hendrikusjohannes92-cell@users.noreply.github.com">Studio Drikus</maintainer>
   <license>PolyForm-Noncommercial-1.0.0</license>

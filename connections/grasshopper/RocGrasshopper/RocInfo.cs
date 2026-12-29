@@ -17,7 +17,7 @@ namespace Roc.Gh
         public override Guid Id { get { return new Guid("6f0d2c5e-8a4b-4e37-9d1c-2b7a5f3e9c41"); } }
         public override string AuthorName { get { return "Studio Drikus"; } }
         public override string AuthorContact { get { return ""; } }
-        public override string Version { get { return "0.3.0"; } }
+        public override string Version { get { return "0.3.1"; } }
         public override Bitmap Icon { get { return Icons.Receive; } }
     }
 

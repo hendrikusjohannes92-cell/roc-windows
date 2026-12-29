@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "roc_blender"
-version = "0.3.0"
+version = "0.3.1"
 name = "ROC"
 tagline = "ROS topics in Blender, through the roc osc bridge of ROC"
 maintainer = "Studio Drikus"
